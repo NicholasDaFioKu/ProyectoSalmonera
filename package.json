@@ -1,0 +1,49 @@
+{
+  "name": "claudio-ras-alertas",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Claudio: agente de alertas de calidad de agua para cultivo RAS de Salmo salar (prototipo con datos simulados)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "sim": "tsx src/simulator/cli.ts"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.2",
+    "eslint-config-prettier": "^10.2.0",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "better-sqlite3": false,
+    "esbuild": true
+  }
+}

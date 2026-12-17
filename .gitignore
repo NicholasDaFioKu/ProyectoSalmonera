@@ -1,0 +1,36 @@
+# Dependencias
+node_modules/
+
+# Next.js / build
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Base de datos local (se regenera al iniciar)
+data/*.db
+data/*.db-*
+
+# Variables de entorno (nunca subir secretos)
+.env
+.env.*
+!.env.example
+
+# Tests / cobertura
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/settings.local.json
+
+# Deploy
+.vercel

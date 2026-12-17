@@ -1,0 +1,27 @@
+{
+  "_ayuda": "Tiempos en minutos SIMULADOS. Por defecto 1 s real = 1 min simulado (tick de 5 s reales = 5 min simulados).",
+  "simulacion": {
+    "tick_ms": 5000,
+    "min_sim_por_tick": 5,
+    "hora_inicio": "06:00",
+    "horas_alimentacion": ["08:00", "12:00", "16:00", "20:00"],
+    "semilla": 42
+  },
+  "reglas": {
+    "persistencia_lecturas": 3,
+    "cierre_lecturas_optimas": 3,
+    "cooldown_min": 15,
+    "escalamiento_min": 10,
+    "plano_lecturas": 10,
+    "sin_datos_ciclos": 2,
+    "contraste_ventana_min": 5
+  },
+  "mediciones_manuales": {
+    "auto": true,
+    "cada_min": 60,
+    "error_instrumento": 0.02,
+    "operador_auto": "Laboratorio (auto)",
+    "parametros": ["oxigeno", "ph", "temperatura", "tan"]
+  },
+  "historial_min": 360
+}

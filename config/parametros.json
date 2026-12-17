@@ -1,0 +1,384 @@
+{
+  "_leyenda": "Rangos referenciales – validar con equipo técnico",
+  "_ayuda": "Cada rango acepta optimo_min/max, alerta_min/max, critico_min/max (null = sin límite). Precedencia: por_etapa > por_tipo_agua > default. Valor fuera de alerta_* => advertencia; fuera de critico_* => crítica; dentro de optimo_* => óptimo; resto => aceptable.",
+  "parametros": {
+    "temperatura": {
+      "nombre": "T°",
+      "nombre_largo": "Temperatura",
+      "unidad": "°C",
+      "decimales": 1,
+      "destinatario": "operacion",
+      "sensor_prefijo": "TT",
+      "tolerancia_manual": 0.5,
+      "tendencia": { "delta": 1, "ventana_min": 30, "direccion": "sube" },
+      "accion": {
+        "alto": "Revisar chiller e intercambiador.",
+        "bajo": "Revisar calefacción/mezcla de agua."
+      },
+      "rangos": {
+        "por_etapa": {
+          "ova_alevin": {
+            "optimo_min": 6,
+            "optimo_max": 10,
+            "alerta_min": 5,
+            "alerta_max": 11,
+            "critico_min": 3,
+            "critico_max": 13
+          },
+          "fry_parr": {
+            "optimo_min": 10,
+            "optimo_max": 14,
+            "alerta_min": 9,
+            "alerta_max": 15,
+            "critico_min": 7,
+            "critico_max": 17
+          },
+          "smolt": {
+            "optimo_min": 10,
+            "optimo_max": 14,
+            "alerta_min": 9,
+            "alerta_max": 15,
+            "critico_min": 7,
+            "critico_max": 17
+          },
+          "post_smolt": {
+            "optimo_min": 10,
+            "optimo_max": 15,
+            "alerta_min": 9,
+            "alerta_max": 16,
+            "critico_min": 7,
+            "critico_max": 18
+          }
+        }
+      }
+    },
+    "oxigeno": {
+      "nombre": "O₂",
+      "nombre_largo": "Oxígeno disuelto",
+      "unidad": "mg/L",
+      "decimales": 1,
+      "destinatario": "operacion",
+      "sensor_prefijo": "OD",
+      "tolerancia_manual": 0.5,
+      "tendencia": { "delta": 1, "ventana_min": 10, "direccion": "baja" },
+      "accion": {
+        "bajo": "Revisar soplador/cono O₂ y difusores.",
+        "alto": "Revisar dosificación de O₂ puro."
+      },
+      "rangos": {
+        "default": {
+          "optimo_min": 8,
+          "optimo_max": null,
+          "alerta_min": 7,
+          "alerta_max": null,
+          "critico_min": 6,
+          "critico_max": null
+        }
+      }
+    },
+    "saturacion_o2": {
+      "nombre": "Sat O₂",
+      "nombre_largo": "Saturación de oxígeno",
+      "unidad": "%",
+      "decimales": 0,
+      "destinatario": "operacion",
+      "calculado": true,
+      "accion": { "alto": "Sobresaturación: revisar cono O₂ y desgasificación." },
+      "rangos": {
+        "default": {
+          "optimo_min": null,
+          "optimo_max": 120,
+          "alerta_min": null,
+          "alerta_max": 130,
+          "critico_min": null,
+          "critico_max": null
+        }
+      }
+    },
+    "ph": {
+      "nombre": "pH",
+      "nombre_largo": "pH",
+      "unidad": "",
+      "decimales": 2,
+      "destinatario": "calidad_agua",
+      "sensor_prefijo": "pH",
+      "tolerancia_manual": 0.2,
+      "tendencia": { "delta": 0.3, "ventana_min": 30, "direccion": "baja" },
+      "accion": {
+        "bajo": "Revisar desgasificador y dosificación de alcalinizante.",
+        "alto": "Revisar dosificación de base."
+      },
+      "rangos": {
+        "por_tipo_agua": {
+          "dulce": {
+            "optimo_min": 6.8,
+            "optimo_max": 7.8,
+            "alerta_min": 6.8,
+            "alerta_max": 7.8,
+            "critico_min": 6.5,
+            "critico_max": 8.3
+          },
+          "salobre": {
+            "optimo_min": 7.0,
+            "optimo_max": 8.0,
+            "alerta_min": 7.0,
+            "alerta_max": 8.0,
+            "critico_min": 6.5,
+            "critico_max": 8.3
+          },
+          "mar": {
+            "optimo_min": 7.0,
+            "optimo_max": 8.0,
+            "alerta_min": 7.0,
+            "alerta_max": 8.0,
+            "critico_min": 6.5,
+            "critico_max": 8.3
+          }
+        }
+      }
+    },
+    "co2": {
+      "nombre": "CO₂",
+      "nombre_largo": "Dióxido de carbono",
+      "unidad": "mg/L",
+      "decimales": 1,
+      "destinatario": "calidad_agua",
+      "sensor_prefijo": "CO2",
+      "tolerancia_manual": 2,
+      "tendencia": { "delta": 4, "ventana_min": 30, "direccion": "sube" },
+      "accion": { "alto": "Revisar desgasificador." },
+      "rangos": {
+        "default": {
+          "optimo_min": null,
+          "optimo_max": 12,
+          "alerta_min": null,
+          "alerta_max": 15,
+          "critico_min": null,
+          "critico_max": 20
+        }
+      }
+    },
+    "tan": {
+      "nombre": "TAN",
+      "nombre_largo": "Amonio total (TAN)",
+      "unidad": "mg/L",
+      "decimales": 2,
+      "destinatario": "calidad_agua",
+      "sensor_prefijo": "TAN",
+      "tolerancia_manual": 0.3,
+      "tendencia": { "delta": 0.5, "ventana_min": 30, "direccion": "sube" },
+      "accion": { "alto": "Revisar biofiltro y tasa de alimentación." },
+      "rangos": {
+        "default": {
+          "optimo_min": null,
+          "optimo_max": 1,
+          "alerta_min": null,
+          "alerta_max": 2,
+          "critico_min": null,
+          "critico_max": 3
+        }
+      }
+    },
+    "nh3": {
+      "nombre": "NH₃",
+      "nombre_largo": "Amoníaco no ionizado (NH₃-N, calculado)",
+      "unidad": "mg/L",
+      "decimales": 4,
+      "destinatario": "calidad_agua",
+      "calculado": true,
+      "accion": { "alto": "Revisar biofiltro, pH y temperatura." },
+      "rangos": {
+        "default": {
+          "optimo_min": null,
+          "optimo_max": 0.01,
+          "alerta_min": null,
+          "alerta_max": 0.0125,
+          "critico_min": null,
+          "critico_max": 0.02
+        }
+      }
+    },
+    "nitrito": {
+      "nombre": "NO₂⁻",
+      "nombre_largo": "Nitrito (NO₂⁻-N)",
+      "unidad": "mg/L",
+      "decimales": 3,
+      "destinatario": "calidad_agua",
+      "sensor_prefijo": "NO2",
+      "tendencia": null,
+      "accion": { "alto": "Revisar biofiltro (nitrificación incompleta)." },
+      "rangos": {
+        "por_tipo_agua": {
+          "dulce": {
+            "optimo_min": null,
+            "optimo_max": 0.05,
+            "alerta_min": null,
+            "alerta_max": 0.1,
+            "critico_min": null,
+            "critico_max": 0.2
+          },
+          "salobre": {
+            "optimo_min": null,
+            "optimo_max": 0.1,
+            "alerta_min": null,
+            "alerta_max": 0.2,
+            "critico_min": null,
+            "critico_max": 0.4
+          },
+          "mar": {
+            "optimo_min": null,
+            "optimo_max": 0.1,
+            "alerta_min": null,
+            "alerta_max": 0.2,
+            "critico_min": null,
+            "critico_max": 0.4
+          }
+        }
+      }
+    },
+    "nitrato": {
+      "nombre": "NO₃⁻",
+      "nombre_largo": "Nitrato (NO₃⁻-N)",
+      "unidad": "mg/L",
+      "decimales": 0,
+      "destinatario": "calidad_agua",
+      "sensor_prefijo": "NO3",
+      "accion": { "alto": "Aumentar recambio de agua / revisar desnitrificación." },
+      "rangos": {
+        "default": {
+          "optimo_min": null,
+          "optimo_max": 50,
+          "alerta_min": null,
+          "alerta_max": 75,
+          "critico_min": null,
+          "critico_max": 100
+        }
+      }
+    },
+    "salinidad": {
+      "nombre": "Sal",
+      "nombre_largo": "Salinidad",
+      "unidad": "ppt",
+      "decimales": 1,
+      "destinatario": "calidad_agua",
+      "sensor_prefijo": "SAL",
+      "accion": { "alto": "Revisar mezcla agua dulce/mar.", "bajo": "Revisar mezcla agua dulce/mar." },
+      "rangos": {
+        "por_etapa": {
+          "ova_alevin": {
+            "optimo_min": 0,
+            "optimo_max": 1,
+            "alerta_min": null,
+            "alerta_max": 2,
+            "critico_min": null,
+            "critico_max": 4
+          },
+          "fry_parr": {
+            "optimo_min": 0,
+            "optimo_max": 1,
+            "alerta_min": null,
+            "alerta_max": 2,
+            "critico_min": null,
+            "critico_max": 4
+          },
+          "smolt": {
+            "optimo_min": 0,
+            "optimo_max": 12,
+            "alerta_min": null,
+            "alerta_max": 14,
+            "critico_min": null,
+            "critico_max": 18
+          },
+          "post_smolt": {
+            "optimo_min": 12,
+            "optimo_max": 34,
+            "alerta_min": 10,
+            "alerta_max": 35,
+            "critico_min": 8,
+            "critico_max": 36
+          }
+        }
+      }
+    },
+    "sst": {
+      "nombre": "SST",
+      "nombre_largo": "Sólidos suspendidos totales",
+      "unidad": "mg/L",
+      "decimales": 1,
+      "destinatario": "calidad_agua",
+      "sensor_prefijo": "SST",
+      "accion": { "alto": "Revisar filtro de tambor y retrolavado." },
+      "rangos": {
+        "default": {
+          "optimo_min": null,
+          "optimo_max": 10,
+          "alerta_min": null,
+          "alerta_max": 15,
+          "critico_min": null,
+          "critico_max": 25
+        }
+      }
+    },
+    "orp": {
+      "nombre": "ORP",
+      "nombre_largo": "Potencial redox",
+      "unidad": "mV",
+      "decimales": 0,
+      "destinatario": "calidad_agua",
+      "sensor_prefijo": "ORP",
+      "accion": {
+        "alto": "Riesgo de oxidantes residuales: revisar ozono.",
+        "bajo": "Revisar dosificación de ozono."
+      },
+      "rangos": {
+        "default": {
+          "optimo_min": 250,
+          "optimo_max": 350,
+          "alerta_min": 220,
+          "alerta_max": 380,
+          "critico_min": null,
+          "critico_max": 400
+        }
+      }
+    },
+    "alcalinidad": {
+      "nombre": "Alc",
+      "nombre_largo": "Alcalinidad",
+      "unidad": "mg/L CaCO₃",
+      "decimales": 0,
+      "destinatario": "calidad_agua",
+      "sensor_prefijo": "ALC",
+      "accion": { "bajo": "Dosificar bicarbonato de sodio." },
+      "rangos": {
+        "default": {
+          "optimo_min": 80,
+          "optimo_max": null,
+          "alerta_min": 70,
+          "alerta_max": null,
+          "critico_min": 50,
+          "critico_max": null
+        }
+      }
+    },
+    "caudal": {
+      "nombre": "Caudal",
+      "nombre_largo": "Caudal de recirculación",
+      "unidad": "% nom",
+      "decimales": 0,
+      "destinatario": "operacion",
+      "sensor_prefijo": "FT",
+      "tendencia": { "delta": 10, "ventana_min": 10, "direccion": "baja" },
+      "accion": { "bajo": "Revisar bombas de recirculación y filtros." },
+      "rangos": {
+        "default": {
+          "optimo_min": 92,
+          "optimo_max": null,
+          "alerta_min": 85,
+          "alerta_max": null,
+          "critico_min": 70,
+          "critico_max": null
+        }
+      }
+    }
+  }
+}

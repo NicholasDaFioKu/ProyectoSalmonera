@@ -1,0 +1,13 @@
+{
+  "_ayuda": "Teléfonos ficticios (prototipo). En producción, reemplazar por números reales en formato E.164.",
+  "grupos": {
+    "operacion": { "nombre": "Operación", "contacto": "Turno operación", "telefono": "+56 9 0000 0001" },
+    "calidad_agua": {
+      "nombre": "Calidad de agua",
+      "contacto": "Jefe calidad de agua",
+      "telefono": "+56 9 0000 0002"
+    },
+    "mantencion": { "nombre": "Mantención", "contacto": "Técnico mantención", "telefono": "+56 9 0000 0003" },
+    "jefatura": { "nombre": "Jefatura", "contacto": "Jefe de centro", "telefono": "+56 9 0000 0004" }
+  }
+}
