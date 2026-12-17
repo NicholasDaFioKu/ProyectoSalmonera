@@ -1,0 +1,14 @@
+# Blueprint de Render: New → Blueprint → elegir este repositorio.
+# Plan gratuito: el servicio se duerme tras ~15 min sin visitas (el primer acceso tarda ~30-60 s)
+# y el disco es efímero (la base SQLite se reinicia en cada deploy/reinicio). Suficiente para una demo.
+services:
+  - type: web
+    name: claudio-ras-alertas
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/state
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
