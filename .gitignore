@@ -30,3 +30,6 @@ Thumbs.db
 
 # Deploy
 .vercel
+
+# Notas locales (su contenido vive en CLAUDE.md)
+gitworkflow.md
