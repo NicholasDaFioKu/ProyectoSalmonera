@@ -91,21 +91,25 @@ El servidor (Vercel) solo entrega la página.
 
 ## Publicar en Vercel
 
-Antes de subir, se puede revisar la versión de producción en local: `npm run build` y `npm start`
-(http://localhost:3000).
+El proyecto está conectado a Vercel desde GitHub y sigue **GitHub Flow**
+([CONTRIBUTING](.github/CONTRIBUTING.md)):
 
-Paso a paso con la CLI de Vercel (`npm i -g vercel` si no está instalada):
+| Evento en GitHub       | Qué hace Vercel                                              |
+| ---------------------- | ------------------------------------------------------------ |
+| PR abierto/actualizado | Despliega un **preview** con URL propia (se enlaza en el PR) |
+| Merge a `main`         | Despliega **producción** (la URL para compartir)             |
 
-1. `vercel login`: iniciar sesión (abre el navegador).
-2. `vercel`: primer deploy de **preview**. Responder: _Set up and deploy?_ → **Y** · _scope_ → tu cuenta ·
-   _Link to existing project?_ → **N** · nombre → `claudio-ras-alertas` · directorio → `./` · _Modify settings?_ → **N**
-   (Vercel detecta Next.js). Entrega una URL `https://claudio-ras-alertas-xxxx.vercel.app`: abrirla y revisar.
-3. `vercel --prod`: publica la versión de producción en `https://claudio-ras-alertas.vercel.app` (o similar).
-4. Compartir esa URL. Para actualizar tras cambios: `vercel --prod` de nuevo.
+**Configuración inicial (una sola vez), desde la web:**
 
-No hace falta configurar variables de entorno. Las _Preview_ de Vercel pueden pedir login de Vercel a
-quien las abra (_Deployment Protection_); la URL de producción es pública. Opcional: en el dashboard de
-Vercel → _Settings → Git_ conectar el repositorio de GitHub para que cada push a `main` despliegue solo.
+1. Entrar a [vercel.com/new](https://vercel.com/new) → **Import Git Repository** → conectar GitHub (basta dar
+   acceso al repositorio `ProyectoSalmonera`) → **Import**.
+2. **Project Name:** `claudio-ras-alertas` (solo minúsculas, dígitos, `.`, `_` y `-`). **Framework Preset:**
+   Next.js (se detecta solo). No tocar _Root Directory_, _Build Settings_ ni _Environment Variables_.
+3. **Deploy**. Al terminar entrega la URL de producción, p. ej. `https://claudio-ras-alertas.vercel.app`.
+
+No hace falta configurar variables de entorno. Los _preview_ pueden pedir login de Vercel a quien los abra
+(_Deployment Protection_); la URL de producción es pública. Para revisar la build en local antes de abrir un
+PR: `npm run build` y `npm start` (http://localhost:3000).
 
 ## Arquitectura
 
@@ -172,7 +176,7 @@ Así una deriva se "delata" al comparar con el laboratorio, igual que en la real
 ## Configuración: rangos, módulos y destinatarios
 
 Todo se edita en `config/` **sin tocar código**: con `npm run dev` el cambio se ve al guardar; en Vercel,
-volviendo a desplegar (`vercel --prod`). Si un archivo tiene errores (rangos mal ordenados, parámetros
+al mergear el PR a `main`. Si un archivo tiene errores (rangos mal ordenados, parámetros
 faltantes) la app no arranca y explica qué corregir.
 
 **[config/parametros.json](config/parametros.json)**: por parámetro:

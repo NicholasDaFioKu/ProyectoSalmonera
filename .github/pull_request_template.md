@@ -1,13 +1,9 @@
-## Qué cambia
+## Qué cambió
 
-<!-- Resumen breve. Si corresponde a una etapa del plan, indicarla (p. ej. "Etapa 2: motor de reglas"). -->
+<!-- Resumen breve: qué y por qué. -->
 
-## Cómo probarlo
+## Checklist
 
-- [ ] `npm test`
-- [ ] `npm run lint && npm run typecheck`
-- [ ] Probado en la UI (`npm run dev`) o con `npm run sim`
-
-## Notas
-
-<!-- Decisiones, pendientes, capturas de pantalla. -->
+- [ ] Build ok (CI en verde: lint, tipos, tests y build)
+- [ ] Revisado en el preview de Vercel
+- [ ] `CHANGELOG.md` actualizado (si el cambio es visible para el usuario)

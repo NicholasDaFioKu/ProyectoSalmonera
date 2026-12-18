@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+
+- Flujo de trabajo **GitHub Flow**: `main` = producción en Vercel, ramas cortas `feature/`, `fix/`, `docs/`,
+  `chore/`, integración por PR con preview de Vercel. Reglas en `CLAUDE.md` y `.github/CONTRIBUTING.md`.
+- Plantilla de PR con checklist (CI en verde, revisado en el preview de Vercel).
+
+### Cambiado
+
+- CI solo en PRs hacia `main` y pushes a `main`, cancelando ejecuciones anteriores del mismo PR.
+- Despliegue en Vercel por integración con GitHub (desde la web) en lugar de la CLI; se quita `.vercelignore`.
+
 ## [0.6.0] - Publicación en Vercel
 
 ### Cambiado

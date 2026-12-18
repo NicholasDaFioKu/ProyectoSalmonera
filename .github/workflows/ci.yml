@@ -1,9 +1,16 @@
 name: CI
 
+# En cada PR hacia main (requisito para integrar) y en cada push a main (verifica lo que despliega Vercel).
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-  pull_request:
+
+# Si llegan commits nuevos al mismo PR, se cancela la ejecución anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verificar:
