@@ -10,6 +10,8 @@ WhatsApp al grupo responsable.
 >
 > **Rangos referenciales – validar con equipo técnico.**
 
+**Demo en producción:** https://test-deploysalmonera.vercel.app
+
 ![Página de monitoreo: indicadores, módulos y alertas activas](docs/img/captura-dashboard.png)
 
 ---
@@ -114,9 +116,10 @@ El proyecto está conectado a Vercel desde GitHub y sigue **GitHub Flow**
 
 1. Entrar a [vercel.com/new](https://vercel.com/new) → **Import Git Repository** → conectar GitHub (basta dar
    acceso al repositorio `ProyectoSalmonera`) → **Import**.
-2. **Project Name:** `claudio-ras-alertas` (solo minúsculas, dígitos, `.`, `_` y `-`). **Framework Preset:**
+2. **Project Name:** el actual es `test-deploysalmonera` (solo minúsculas, dígitos, `.`, `_` y `-`). **Framework Preset:**
    Next.js (se detecta solo). No tocar _Root Directory_, _Build Settings_ ni _Environment Variables_.
-3. **Deploy**. Al terminar entrega la URL de producción, p. ej. `https://claudio-ras-alertas.vercel.app`.
+3. **Deploy**. Al terminar entrega la URL de producción: https://test-deploysalmonera.vercel.app.
+   Para usar otra dirección: proyecto en Vercel → **Settings → Domains**.
 
 No hace falta configurar variables de entorno. Los _preview_ pueden pedir login de Vercel a quien los abra
 (_Deployment Protection_); la URL de producción es pública. Para revisar la build en local antes de abrir un
