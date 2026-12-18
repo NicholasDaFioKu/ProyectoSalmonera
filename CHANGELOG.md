@@ -2,6 +2,28 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
 
+## [0.6.0] - Publicación en Vercel
+
+### Cambiado
+
+- **La simulación corre completa en el navegador**: el simulador, el motor de alertas y el asistente del chat
+  se ejecutan en la pestaña de cada visitante, con repositorio en memoria (`src/core/runtime.ts`). Vercel solo
+  entrega la página. Cada visitante tiene su propia simulación y al recargar parte de cero. Indicador
+  "en vivo · local" en la cabecera.
+- `src/core/acciones.ts`: estado inicial, chat, simulador, mediciones manuales y ACK como funciones tipadas;
+  `useClaudio` las expone a los componentes y escucha el bus de eventos directamente.
+- `npm run sim` (CLI) usa el repositorio en memoria.
+
+### Agregado
+
+- Publicación con la CLI de Vercel (paso a paso en el README) y `.vercelignore`.
+- Test de integración del runtime y las acciones (`tests/integration/runtime.test.ts`).
+
+### Eliminado
+
+- Rutas `/api/*`, Server-Sent Events, `instrumentation.ts` y persistencia SQLite (`better-sqlite3`).
+- Despliegue en Render/Railway (`Dockerfile`, `.dockerignore`, `render.yaml`) y el link temporal con cloudflared.
+
 ## [0.5.0] - Etapa 5: documentación y deploy
 
 ### Agregado

@@ -77,7 +77,7 @@ export class AlertEngine {
     return this.alertas.get(id.toUpperCase());
   }
 
-  /** Carga alertas persistidas (reinicio del servidor). */
+  /** Carga alertas persistidas en el repositorio. */
   restaurar(alertas: Alerta[]) {
     for (const a of alertas) {
       this.alertas.set(a.id, a);

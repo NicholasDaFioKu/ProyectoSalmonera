@@ -8,14 +8,11 @@
  *   npm run sim -- --rapido --escenario deriva_sensor --modulo M5 --parametro ph --en 2
  *   npm run sim -- --rapido --escenario falla_soplador --modulo M4 --en 1 --recuperar-en 14 --ticks 22
  *   npm run sim -- --solo-alertas                 # oculta la tabla de telemetría
- *   npm run sim -- --db                           # además guarda en data/claudio-cli.db
  */
-import path from 'node:path';
 import { cargarConfig } from '@/config/load';
 import { SimClock } from '@/core/clock';
 import { Claudio } from '@/core/claudio';
 import { MemoryRepo } from '@/db/repo';
-import { SqliteRepo } from '@/db/sqlite';
 import { hhmm, inicioSimulacion } from '@/domain/time';
 import { ESCENARIOS, type EscenarioId, type Lectura, type ParametroId } from '@/domain/types';
 import { SimulatedTelemetrySource } from './SimulatedTelemetrySource';
@@ -49,10 +46,7 @@ const clock = new SimClock(
   simulacion.min_sim_por_tick,
 );
 const sim = new SimulatedTelemetrySource(cfg, clock);
-const repo = arg('db')
-  ? new SqliteRepo(path.join(process.cwd(), 'data', 'claudio-cli.db'))
-  : new MemoryRepo();
-repo.reset();
+const repo = new MemoryRepo();
 
 const claudio = new Claudio({
   cfg,
@@ -144,10 +138,7 @@ clock.onTick(() => {
     sim.aplicarEscenario(moduloEsc, 'recuperacion');
     console.log(`>>> Recuperación en ${moduloEsc}\n`);
   }
-  if (tick >= ticksMax) {
-    claudio.detener();
-    if (repo instanceof SqliteRepo) console.log('Datos guardados en data/claudio-cli.db');
-  }
+  if (tick >= ticksMax) claudio.detener();
 });
 
 if (rapido) {

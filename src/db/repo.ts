@@ -1,8 +1,8 @@
 import type { Alerta, GrupoId, Lectura, Mensaje } from '@/domain/types';
 
 /**
- * Persistencia. El núcleo solo conoce esta interfaz: SQLite en el prototipo,
- * en memoria en tests, y Postgres/Turso si a futuro se despliega en serverless.
+ * Persistencia. El núcleo solo conoce esta interfaz: en memoria en el prototipo
+ * (navegador, CLI y tests), y Postgres/Turso si a futuro se necesita estado compartido.
  */
 export interface Repositorio {
   guardarLecturas(ls: Lectura[]): void;

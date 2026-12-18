@@ -1,0 +1,10 @@
+# Archivos que `vercel` (CLI) no sube: Vercel instala y compila por su cuenta.
+node_modules
+.next
+out
+coverage
+.env
+.env.*
+!.env.example
+*.log
+.claude

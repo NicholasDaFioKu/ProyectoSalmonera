@@ -67,7 +67,7 @@ export function WhatsAppPanel({ snap, api }: { snap: Snapshot; api: ApiClaudio }
     const limpio = t.trim();
     if (!limpio || enviando) return;
     setEnviando(true);
-    const r = await api.post('/api/chat', { grupo, texto: limpio });
+    const r = api.chat(grupo, limpio);
     setEnviando(false);
     if (r.ok) setTexto('');
   };

@@ -1,8 +1,8 @@
 import type { MensajeSaliente, NotificationChannel } from './NotificationChannel';
 
 /**
- * WhatsApp simulado: no sale nada del servidor. Los mensajes quedan en la conversación
- * (Mensajeria → SQLite → bus → SSE) y se ven en el chat de la pantalla.
+ * WhatsApp simulado: no sale nada a internet. Los mensajes quedan en la conversación
+ * (Mensajeria → repositorio → bus) y se ven en el chat de la pantalla.
  * Opcionalmente los imprime en consola para seguirlos desde la terminal.
  */
 export class SimulatedWhatsAppChannel implements NotificationChannel {

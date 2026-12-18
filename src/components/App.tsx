@@ -16,13 +16,13 @@ const TABS: { id: Tab; label: string }[] = [
 
 export function App() {
   const api = useClaudio();
-  const { snap, conectado, avisos } = api;
+  const { snap, avisos } = api;
   const [tab, setTab] = useState<Tab>('dashboard');
 
   if (!snap) {
     return (
       <div className="flex h-screen items-center justify-center text-sm text-slate-500">
-        Conectando con Claudio…
+        Iniciando Claudio…
       </div>
     );
   }
@@ -65,11 +65,11 @@ export function App() {
               {hhmm(r.now)}
             </span>
             <span
-              className={`inline-flex items-center gap-1 text-xs ${conectado ? 'text-emerald-700' : 'text-red-700'}`}
-              title="Conexión en tiempo real (SSE)"
+              className="inline-flex items-center gap-1 text-xs text-emerald-700"
+              title="La simulación corre en este navegador: cada visitante tiene la suya y al recargar la página la demo parte de cero"
             >
-              <span className={`h-2 w-2 rounded-full ${conectado ? 'bg-emerald-500' : 'bg-red-500'}`} />
-              {conectado ? 'en vivo' : 'sin conexión'}
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              en vivo · local
             </span>
           </div>
         </div>

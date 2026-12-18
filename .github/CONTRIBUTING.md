@@ -38,4 +38,3 @@ El CI de GitHub Actions ejecuta lo mismo, más `npm run build`.
 
 - Los rangos se editan en `config/parametros.json` (no en el código).
 - Nunca subir `.env.local` ni tokens. Las variables necesarias están documentadas en `.env.example`.
-- `data/*.db` no se versiona: la base SQLite se crea sola al iniciar.

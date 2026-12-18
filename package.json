@@ -1,6 +1,6 @@
 {
   "name": "claudio-ras-alertas",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Claudio: agente de alertas de calidad de agua para cultivo RAS de Salmo salar (prototipo con datos simulados)",
   "license": "UNLICENSED",
@@ -20,7 +20,6 @@
     "sim": "tsx src/simulator/cli.ts"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
     "next": "^16.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -28,7 +27,6 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -43,7 +41,6 @@
     "vitest": "^5.1.2"
   },
   "allowScripts": {
-    "better-sqlite3": false,
     "esbuild": true
   }
 }

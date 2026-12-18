@@ -7,7 +7,7 @@ export interface Punto {
   v: number;
 }
 
-/** Estado completo que el servidor entrega al cargar la página; luego se actualiza por SSE. */
+/** Estado completo que la UI toma al iniciar; luego se actualiza con los eventos del bus. */
 export interface Snapshot {
   cfg: ConfigClaudio;
   sim: EstadoSim;

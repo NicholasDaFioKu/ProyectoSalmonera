@@ -4,8 +4,8 @@ import { validarConfig } from '@/rules/config';
 import type { ConfigClaudio } from '@/domain/config';
 
 /**
- * Carga los JSON desde config/ (solo Node). Se leen en cada arranque: para cambiar rangos basta
- * editar config/parametros.json y reiniciar el servidor, sin tocar código.
+ * Carga los JSON desde config/ en Node (CLI `npm run sim`). La app web los importa al compilar
+ * (src/core/runtime.ts): tras editar config/*.json basta guardar en `npm run dev` o volver a desplegar.
  */
 export function cargarConfig(
   dir = path.join(/* turbopackIgnore: true */ process.cwd(), 'config'),

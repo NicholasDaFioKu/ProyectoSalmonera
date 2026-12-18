@@ -1,9 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { EstadoSim } from '@/core/bus';
+import * as acciones from '@/core/acciones';
+import type { AccionSim, MedicionManual, Respuesta } from '@/core/acciones';
+import { getRuntime, reiniciarDemo, type Runtime } from '@/core/runtime';
 import { claveSerie, type Snapshot } from '@/domain/snapshot';
-import type { Alerta, Lectura, Mensaje } from '@/domain/types';
+import type { Alerta, GrupoId, Lectura, Mensaje } from '@/domain/types';
 import { MIN } from '@/domain/time';
 
 type Accion =
@@ -51,10 +54,13 @@ export interface Aviso {
   tipo: 'ok' | 'error';
 }
 
-/** Estado en vivo de Claudio: snapshot inicial + eventos SSE, y acciones hacia la API. */
+/**
+ * Estado en vivo de Claudio. El motor corre en esta pestaña (src/core/runtime.ts): la UI toma un snapshot
+ * inicial y luego escucha el bus de eventos. Los datos se clonan al pasar a React para que la UI nunca
+ * comparta objetos con el motor.
+ */
 export function useClaudio() {
   const [snap, dispatch] = useReducer(reducer, null);
-  const [conectado, setConectado] = useState(false);
   const [avisos, setAvisos] = useState<Aviso[]>([]);
   const seq = useRef(0);
 
@@ -64,91 +70,65 @@ export function useClaudio() {
     setTimeout(() => setAvisos((a) => a.filter((x) => x.id !== id)), 3500);
   }, []);
 
-  const cargar = useCallback(async () => {
-    const r = await fetch('/api/state', { cache: 'no-store' });
-    dispatch({ t: 'snapshot', s: (await r.json()) as Snapshot });
+  useEffect(() => {
+    const cargar = () => dispatch({ t: 'snapshot', s: structuredClone(acciones.snapshot(getRuntime())) });
+    const { bus } = getRuntime();
+    const clon =
+      <T>(fn: (v: T) => void) =>
+      (v: T) =>
+        fn(structuredClone(v));
+    const offs = [
+      bus.on(
+        'lecturas',
+        clon((l) => dispatch({ t: 'lecturas', l })),
+      ),
+      bus.on(
+        'alerta',
+        clon((a) => dispatch({ t: 'alerta', a })),
+      ),
+      bus.on(
+        'mensaje',
+        clon((m) => dispatch({ t: 'mensaje', m })),
+      ),
+      bus.on(
+        'sim',
+        clon((s) => dispatch({ t: 'sim', s })),
+      ),
+      bus.on('reset', cargar),
+    ];
+    cargar();
+    return () => offs.forEach((off) => off());
   }, []);
 
-  /**
-   * Tiempo real por SSE. Algunos proxies (p. ej. los túneles rápidos de Cloudflare) retienen el stream:
-   * si no llega ningún evento (el servidor envía un latido cada 5 s) en SIN_EVENTOS_MS, se cierra el SSE
-   * y se pasa a consultar /api/state cada POLL_MS.
-   */
-  useEffect(() => {
-    const SIN_EVENTOS_MS = 8_000;
-    const POLL_MS = 3_000;
-    let es: EventSource | null = null;
-    let cancelado = false;
-    let ultimoEvento = Date.now();
-    let vigilante: ReturnType<typeof setInterval> | undefined;
-    let sondeo: ReturnType<typeof setInterval> | undefined;
-
-    const escuchar = <T>(ev: string, fn: (data: T) => void) =>
-      es?.addEventListener(ev, (e) => {
-        ultimoEvento = Date.now();
-        setConectado(true);
-        fn(JSON.parse((e as MessageEvent).data) as T);
-      });
-
-    const pasarASondeo = () => {
-      es?.close();
-      es = null;
-      clearInterval(vigilante);
-      const consultar = () =>
-        cargar().then(
-          () => !cancelado && setConectado(true),
-          () => !cancelado && setConectado(false),
-        );
-      void consultar();
-      sondeo = setInterval(consultar, POLL_MS);
-    };
-
-    cargar()
-      .catch(() => setConectado(false))
-      .then(() => {
-        if (cancelado) return;
-        ultimoEvento = Date.now();
-        es = new EventSource('/api/stream');
-        es.onerror = () => setConectado(false);
-        escuchar('ping', () => {});
-        escuchar<Lectura[]>('lecturas', (l) => dispatch({ t: 'lecturas', l }));
-        escuchar<Alerta>('alerta', (a) => dispatch({ t: 'alerta', a }));
-        escuchar<Mensaje>('mensaje', (m) => dispatch({ t: 'mensaje', m }));
-        escuchar<EstadoSim>('sim', (s) => dispatch({ t: 'sim', s }));
-        escuchar('reset', () => void cargar());
-        vigilante = setInterval(() => {
-          if (Date.now() - ultimoEvento > SIN_EVENTOS_MS) pasarASondeo();
-        }, 1_000);
-      });
-
-    return () => {
-      cancelado = true;
-      es?.close();
-      clearInterval(vigilante);
-      clearInterval(sondeo);
-    };
-  }, [cargar]);
-
-  const post = useCallback(
-    async (url: string, body: unknown): Promise<{ ok: boolean; error?: string; [k: string]: unknown }> => {
+  /** Ejecuta una acción sobre el motor; con `silencioso` no muestra el error como aviso. */
+  const ejecutar = useCallback(
+    (fn: (rt: Runtime) => Respuesta, silencioso = false): Respuesta => {
       try {
-        const r = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        const j = await r.json();
-        if (!j.ok) avisar(j.error ?? 'Error', 'error');
-        return j;
-      } catch {
-        avisar('Sin conexión con el servidor', 'error');
+        const r = structuredClone(fn(getRuntime()));
+        if (!r.ok && !silencioso) avisar(r.error ?? 'Error', 'error');
+        return r;
+      } catch (e) {
+        console.error('[claudio]', e);
+        if (!silencioso) avisar('Error en la simulación', 'error');
         return { ok: false };
       }
     },
     [avisar],
   );
 
-  return { snap, conectado, avisos, avisar, post, recargar: cargar };
+  const api = useMemo(
+    () => ({
+      chat: (grupo: GrupoId, texto: string) => ejecutar((rt) => acciones.chat(rt, grupo, texto)),
+      sim: (a: AccionSim) => ejecutar((rt) => acciones.controlarSim(rt, a, () => void reiniciarDemo())),
+      manual: (m: MedicionManual) => ejecutar((rt) => acciones.registrarManual(rt, m)),
+      sugerirManual: (modulo: string, parametro: string) =>
+        ejecutar((rt) => acciones.sugerirManual(rt, modulo, parametro), true),
+      ack: (id: string) => ejecutar((rt) => acciones.ackAlerta(rt, id)),
+    }),
+    [ejecutar],
+  );
+
+  return { snap, avisos, avisar, ...api };
 }
 
 export type ApiClaudio = ReturnType<typeof useClaudio>;

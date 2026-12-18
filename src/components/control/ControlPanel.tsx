@@ -43,21 +43,21 @@ function Simulacion({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
         {r.corriendo ? (
           <button
             className={`${btnCls} bg-slate-800 text-white hover:bg-slate-700`}
-            onClick={() => api.post('/api/sim', { accion: 'pausa' })}
+            onClick={() => api.sim({ accion: 'pausa' })}
           >
             ⏸ Pausar
           </button>
         ) : (
           <button
             className={`${btnCls} bg-emerald-600 text-white hover:bg-emerald-700`}
-            onClick={() => api.post('/api/sim', { accion: 'play' })}
+            onClick={() => api.sim({ accion: 'play' })}
           >
             ▶ Reanudar
           </button>
         )}
         <button
           className={`${btnCls} bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50`}
-          onClick={() => api.post('/api/sim', { accion: 'paso' })}
+          onClick={() => api.sim({ accion: 'paso' })}
           disabled={r.corriendo}
           title="Avanzar un tick (con la simulación en pausa)"
         >
@@ -67,7 +67,7 @@ function Simulacion({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
           {VELOCIDADES.map((v) => (
             <button
               key={v}
-              onClick={() => api.post('/api/sim', { accion: 'velocidad', velocidad: v })}
+              onClick={() => api.sim({ accion: 'velocidad', velocidad: v })}
               className={`rounded px-2 py-1 ${r.velocidad === v ? 'bg-white font-semibold shadow-sm' : 'text-slate-600'}`}
             >
               ×{v}
@@ -82,7 +82,7 @@ function Simulacion({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
                 className={`${btnCls} bg-red-600 px-2 py-1 text-xs text-white`}
                 onClick={async () => {
                   setConfirmar(false);
-                  if ((await api.post('/api/sim', { accion: 'reset' })).ok) api.avisar('Demo reiniciada');
+                  if (api.sim({ accion: 'reset' }).ok) api.avisar('Demo reiniciada');
                 }}
               >
                 Sí
@@ -119,7 +119,7 @@ function Escenarios({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
   const activos = Object.entries(snap.sim.escenarios).flatMap(([m, l]) => l.map((e) => ({ m, ...e })));
 
   const aplicar = async (m: string, e: EscenarioId, p?: ParametroId) => {
-    const r = await api.post('/api/sim', { accion: 'escenario', modulo: m, escenario: e, parametro: p });
+    const r = api.sim({ accion: 'escenario', modulo: m, escenario: e, parametro: p });
     if (r.ok) api.avisar(`${ESCENARIO_LABEL[e]} → ${m}${p ? ` (${defs[p].nombre})` : ''}`);
   };
 
@@ -211,13 +211,13 @@ function MedicionManual({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
   const def = defs[param];
 
   const sugerir = async () => {
-    const r = await fetch(`/api/manual?modulo=${modulo}&parametro=${param}`).then((x) => x.json());
+    const r = api.sugerirManual(modulo, param);
     if (r.ok) setValor(String(r.valor));
   };
   const guardar = async () => {
     const v = Number(valor.replace(',', '.'));
     if (!Number.isFinite(v)) return api.avisar('Valor inválido', 'error');
-    const r = await api.post('/api/manual', { modulo, parametro: param, valor: v, operador });
+    const r = api.manual({ modulo, parametro: param, valor: v, operador });
     if (r.ok) {
       api.avisar(`Medición registrada: ${modulo} ${def.nombre} ${v}`);
       setValor('');
@@ -371,7 +371,7 @@ function TablaAlertas({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
                     {(a.estado === 'abierta' || a.estado === 'escalada') && (
                       <button
                         className={`${btnCls} bg-sky-600 px-2 py-0.5 text-xs text-white hover:bg-sky-700`}
-                        onClick={() => api.post(`/api/alertas/${a.id}/ack`, {})}
+                        onClick={() => api.ack(a.id)}
                       >
                         ACK
                       </button>

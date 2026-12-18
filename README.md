@@ -19,7 +19,7 @@ WhatsApp al grupo responsable.
 - [Qué hace](#qué-hace)
 - [Instalación y uso](#instalación-y-uso)
 - [Guion de demo (5 minutos)](#guion-de-demo-5-minutos)
-- [Ver la app y compartirla](#ver-la-app-y-compartirla)
+- [Publicar en Vercel](#publicar-en-vercel)
 - [Arquitectura](#arquitectura)
 - [Configuración: rangos, módulos y destinatarios](#configuración-rangos-módulos-y-destinatarios)
 - [Reglas de alerta](#reglas-de-alerta)
@@ -35,7 +35,7 @@ WhatsApp al grupo responsable.
 
 | Función                  | Detalle                                                                                                            |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Monitoreo en tiempo real | 14 parámetros × 6 módulos (M1 Hatchery … M6 Post-smolt), actualizados por Server-Sent Events                       |
+| Monitoreo en tiempo real | 14 parámetros × 6 módulos (M1 Hatchery … M6 Post-smolt), actualizados en vivo                                      |
 | Rangos por etapa         | ova/alevín, fry/parr, smolt, post-smolt; y por tipo de agua (dulce, salobre, mar)                                  |
 | Parámetros calculados    | NH₃ no ionizado (desde TAN, pH, T° y salinidad) y % de saturación de O₂                                            |
 | Alertas inteligentes     | persistencia (3 lecturas), tendencia anómala, contraste telemetría vs manual, sensor plano o sin datos             |
@@ -66,8 +66,12 @@ Ejemplo por consola: `npm run sim -- --rapido --solo-alertas --escenario falla_s
 > `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` (o usar `npm.cmd` en vez de `npm`).
 
 **Tiempo simulado:** por defecto 1 s real = 1 min simulado; cada 5 s llega una lectura por módulo y parámetro.
-La hora que se ve en la cabecera es la hora simulada. Los datos se guardan en `data/claudio.db` (SQLite);
-al reiniciar el servidor la simulación continúa donde quedó. El botón **Reiniciar demo** borra todo.
+La hora que se ve en la cabecera es la hora simulada.
+
+**La simulación corre en el navegador.** El simulador, el motor de alertas y el asistente del chat
+(TypeScript puro) se ejecutan en la pestaña de cada visitante, con los datos en memoria: cada persona tiene
+**su propia simulación**, y al **recargar la página** (o con el botón **Reiniciar demo**) parte de cero.
+El servidor (Vercel) solo entrega la página.
 
 ## Guion de demo (5 minutos)
 
@@ -85,37 +89,28 @@ al reiniciar el servidor la simulación continúa donde quedó. El botón **Rein
 6. **Detalle.** Clic en una tarjeta: gráficos por parámetro con bandas óptimo/advertencia/crítico y puntos de medición manual (o vista de tabla).
 7. **Comandos.** En cualquier chat: `estado`, `M3`, `alertas`, `manual M3 O2 7.9`, `ayuda`.
 
-## Ver la app y compartirla
+## Publicar en Vercel
 
-| Necesidad                                            | Cómo                                                                                                                                                                                                                                                    |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ver cambios mientras se desarrolla**               | `npm run dev` y abrir http://localhost:3000. Se recarga sola al guardar. No hace falta desplegar.                                                                                                                                                       |
-| **Mostrarla en vivo a otra persona (link temporal)** | Con `npm run dev` corriendo, en otra terminal: `cloudflared tunnel --url http://localhost:3000` (instalar con `winget install Cloudflare.cloudflared`). Entrega un link `https://….trycloudflare.com` válido mientras el PC y el comando sigan activos. |
-| **Link permanente para compartir**                   | Desplegar en **Render** o **Railway** (abajo). Se redespliega solo con cada push a `main`.                                                                                                                                                              |
+Antes de subir, se puede revisar la versión de producción en local: `npm run build` y `npm start`
+(http://localhost:3000).
 
-### Deploy en Render (recomendado, gratis)
+Paso a paso con la CLI de Vercel (`npm i -g vercel` si no está instalada):
 
-1. Subir el repositorio a GitHub.
-2. En [render.com](https://render.com) → **New → Blueprint** → elegir el repositorio. Render lee [render.yaml](render.yaml) y construye el [Dockerfile](Dockerfile).
-3. Al terminar entrega una URL `https://claudio-ras-alertas.onrender.com` para compartir.
+1. `vercel login`: iniciar sesión (abre el navegador).
+2. `vercel`: primer deploy de **preview**. Responder: _Set up and deploy?_ → **Y** · _scope_ → tu cuenta ·
+   _Link to existing project?_ → **N** · nombre → `claudio-ras-alertas` · directorio → `./` · _Modify settings?_ → **N**
+   (Vercel detecta Next.js). Entrega una URL `https://claudio-ras-alertas-xxxx.vercel.app`: abrirla y revisar.
+3. `vercel --prod`: publica la versión de producción en `https://claudio-ras-alertas.vercel.app` (o similar).
+4. Compartir esa URL. Para actualizar tras cambios: `vercel --prod` de nuevo.
 
-Plan gratuito: el servicio "duerme" tras ~15 min sin visitas (la primera carga tarda ~30-60 s) y la base SQLite
-se reinicia en cada deploy. Para una demo es suficiente; para uso continuo, usar un plan pagado con disco persistente.
-
-### Deploy en Railway
-
-**New Project → Deploy from GitHub repo**. Railway detecta el `Dockerfile` automáticamente; luego
-_Settings → Networking → Generate Domain_ para obtener la URL pública.
-
-### ¿Por qué no Vercel?
-
-Vercel ejecuta funciones serverless de vida corta: no mantiene un proceso corriendo (el simulador y el motor de
-alertas se detendrían entre requests), el disco es efímero y las conexiones SSE se cortan por timeout. Este
-prototipo necesita un **proceso Node persistente**, por eso se despliega en Render/Railway (o cualquier host con
-Docker). El núcleo (`rules/`, `alerts/`, `simulator/`, `commands/`) es TypeScript puro sin dependencias de Node,
-así que migrar a otra arquitectura solo implica reemplazar los adaptadores de `src/core/runtime.ts` y `src/db/`.
+No hace falta configurar variables de entorno. Las _Preview_ de Vercel pueden pedir login de Vercel a
+quien las abra (_Deployment Protection_); la URL de producción es pública. Opcional: en el dashboard de
+Vercel → _Settings → Git_ conectar el repositorio de GitHub para que cada push a `main` despliegue solo.
 
 ## Arquitectura
+
+Todo corre en el navegador. Vercel solo entrega la página; la UI (React) habla con el motor a través de
+[src/core/acciones.ts](src/core/acciones.ts) y recibe los cambios por el bus de eventos.
 
 ```mermaid
 flowchart LR
@@ -133,16 +128,16 @@ flowchart LR
     TW["TwilioWhatsAppChannel (stub)"]
     MC["MetaCloudApiChannel (stub)"]
   end
-  DB[("SQLite<br/>lecturas · alertas · mensajes")]
+  DB[("Repositorio en memoria<br/>lecturas · alertas · mensajes")]
   BUS(("Bus de eventos"))
-  UI["Navegador<br/>Dashboard · Chat · Control"]
+  UI["React (useClaudio)<br/>Dashboard · Chat · Control"]
 
   SIM -- lecturas --> CL --> H --> AE
   AE -- Notificador --> MSG["Mensajeria"] --> WA
   MSG -. futuro .-> TW & MC
   CL & AE & MSG --> DB
-  CL & AE & MSG --> BUS -- SSE /api/stream --> UI
-  UI -- "/api/chat · /api/sim · /api/manual · ACK" --> AS & SIM
+  CL & AE & MSG --> BUS --> UI
+  UI -- "acciones: chat · sim · manual · ACK" --> AS & SIM
   AS --> AE
 ```
 
@@ -155,14 +150,15 @@ src/
   alerts/               AlertEngine (dedup, cooldown, escalamiento, ACK, cierre), formato y ruteo de mensajes
   channels/             NotificationChannel, WhatsApp simulado, stubs Twilio / Meta, Mensajeria
   commands/             Parser de comandos del chat + Asistente
-  core/                 Claudio (orquestador), reloj simulado, bus, historial, semáforo, runtime (Node)
-  db/                   Repositorio (interfaz), SQLite (better-sqlite3), versión en memoria para tests
-  app/                  Next.js (solo rutas): página única + API (state, stream SSE, sim, chat, manual, ack)
+  core/                 Claudio (orquestador), reloj, bus, historial, semáforo, runtime (ensamblaje) y acciones de la UI
+  db/                   Repositorio (interfaz) y su versión en memoria
+  config/               Carga de config/*.json para la CLI (Node)
+  app/                  Next.js: página única
   components/           Interfaz React: dashboard/, chat/, control/ y ui/ (semáforo, gráficos)
-  hooks/                useClaudio: estado del cliente + conexión SSE
+  hooks/                useClaudio: estado de la UI, suscripción al bus y acciones
 tests/
   unit/                 Reglas, alertas, química, simulador (piezas aisladas)
-  integration/          Escenarios de aceptación de punta a punta y comandos del chat
+  integration/          Escenarios de aceptación de punta a punta, comandos del chat y runtime + acciones
   support/              Configuración de prueba compartida
 docs/img/               Capturas para el README
 .github/                CI, plantillas de PR e issues, CONTRIBUTING
@@ -175,8 +171,9 @@ Así una deriva se "delata" al comparar con el laboratorio, igual que en la real
 
 ## Configuración: rangos, módulos y destinatarios
 
-Todo se edita en `config/` **sin tocar código**; basta reiniciar el servidor. Si un archivo tiene errores
-(rangos mal ordenados, parámetros faltantes) la app no arranca y explica qué corregir.
+Todo se edita en `config/` **sin tocar código**: con `npm run dev` el cambio se ve al guardar; en Vercel,
+volviendo a desplegar (`vercel --prod`). Si un archivo tiene errores (rangos mal ordenados, parámetros
+faltantes) la app no arranca y explica qué corregir.
 
 **[config/parametros.json](config/parametros.json)**: por parámetro:
 
@@ -249,6 +246,12 @@ El parser ([src/commands/parser.ts](src/commands/parser.ts)) es simple (sin LLM)
 
 ## Conectar WhatsApp real
 
+> **Requisito previo:** hoy el motor corre en el navegador de cada visitante. Para enviar WhatsApp reales
+> tiene que correr **una sola vez, en un backend**: los tokens del proveedor no pueden quedar en el
+> navegador y los mensajes entrantes llegan por webhook. En Vercel eso implica funciones `/api` (para enviar
+> y para el webhook), una base compartida (p. ej. Postgres) en lugar del repositorio en memoria y una tarea
+> programada que avance la simulación o lea los sensores. Los pasos de abajo asumen ese backend.
+
 El motor de alertas no sabe por dónde salen los mensajes: solo usa la interfaz
 [`NotificationChannel`](src/channels/NotificationChannel.ts).
 
@@ -263,7 +266,8 @@ export interface NotificationChannel {
 
 1. Crear cuenta en Twilio → _Messaging → Try it out → Send a WhatsApp message_. Cada teléfono del equipo se une al
    sandbox enviando el código `join <palabra>` al número del sandbox.
-2. Completar `.env.local` (ver [.env.example](.env.example)): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`.
+2. Definir `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` y `TWILIO_WHATSAPP_FROM` (ver [.env.example](.env.example))
+   en Vercel → _Settings → Environment Variables_ (y en `.env.local` para pruebas locales).
 3. Implementar `enviar()` en [src/channels/TwilioWhatsAppChannel.ts](src/channels/TwilioWhatsAppChannel.ts):
 
    ```ts
@@ -280,12 +284,12 @@ export interface NotificationChannel {
    }
    ```
 
-4. En [src/core/runtime.ts](src/core/runtime.ts) reemplazar `new SimulatedWhatsAppChannel()` por
-   `new TwilioWhatsAppChannel({ accountSid, authToken, from })` leyendo `process.env`.
+4. En el ensamblaje del backend (hoy [src/core/runtime.ts](src/core/runtime.ts)) reemplazar
+   `new SimulatedWhatsAppChannel()` por `new TwilioWhatsAppChannel({ accountSid, authToken, from })` leyendo `process.env`.
 5. **Mensajes entrantes** (`ACK A-0231`, `estado`…): crear `src/app/api/whatsapp/twilio/route.ts` que reciba el
    webhook _"When a message comes in"_ (form-urlencoded con `From` y `Body`), identifique el grupo por el teléfono
-   (`destinatarios.json`), llame a `getRuntime().asistente.recibir(grupo, Body)` y responda `200`. Validar la firma
-   `X-Twilio-Signature`. La URL pública puede ser la de Render o la del túnel de cloudflared.
+   (`destinatarios.json`), llame a `asistente.recibir(grupo, Body)` y responda `200`. Validar la firma
+   `X-Twilio-Signature`. La URL del webhook es la de producción en Vercel.
 
 ### Opción B · Meta WhatsApp Cloud API (producción)
 
@@ -308,6 +312,7 @@ export interface NotificationChannel {
 Implementar [`TelemetrySource`](src/simulator/TelemetrySource.ts) (`onLecturas`, `start`, `stop`) para la fuente real
 (MQTT, OPC-UA, Modbus, API del SCADA o del LIMS para mediciones de laboratorio) y entregar lotes de `Lectura`.
 Luego, en `src/core/runtime.ts`, usarla en lugar de `SimulatedTelemetrySource`. Las reglas, alertas y la UI no cambian.
+Igual que con WhatsApp real, una fuente real implica mover el motor a un backend (ver el requisito previo arriba).
 
 ## Tests
 
@@ -315,7 +320,7 @@ Luego, en `src/core/runtime.ts`, usarla en lugar de `SimulatedTelemetrySource`. 
 npm test
 ```
 
-79 tests (Vitest) en [tests/](tests/):
+82 tests (Vitest) en [tests/](tests/):
 
 | Archivo                          | Cubre                                                                                                             |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -325,6 +330,7 @@ npm test
 | `unit/simulador.test.ts`         | Determinismo, escenarios y mediciones manuales                                                                    |
 | `integration/escenarios.test.ts` | Criterios de aceptación de punta a punta (simulador + motor): soplador < 1 min, ACK, recuperación, deriva         |
 | `integration/comandos.test.ts`   | Parser y respuestas del chat                                                                                      |
+| `integration/runtime.test.ts`    | Runtime completo manejado por las acciones de la UI: snapshot, escenario, ACK, reinicio, chat y validaciones      |
 | `support/helpers.ts`             | Configuración de prueba compartida (no es un test)                                                                |
 
 El CI de GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) ejecuta lint, tipos, tests y build en cada push y PR.
@@ -333,7 +339,8 @@ El CI de GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) e
 
 - **Rangos referenciales**: deben ser validados por el equipo técnico antes de cualquier uso real.
 - Sin autenticación: cualquiera con el link puede operar el panel (aceptable para una demo; agregar login antes de producción).
-- Un solo proceso: el estado vive en memoria + SQLite local. Para varias instancias, mover a Postgres y un bus compartido.
+- Estado por visitante y en memoria: no se comparte entre personas y se pierde al recargar la página.
+  Para uso real, mover el motor a un backend con base compartida (ver [Conectar WhatsApp real](#conectar-whatsapp-real)).
 - Próximos pasos sugeridos: integración con la fuente real de telemetría, WhatsApp real con plantillas aprobadas,
   turnos (a quién avisar según horario), reportes de eventos y bitácora de acciones.
 

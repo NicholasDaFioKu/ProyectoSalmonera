@@ -17,7 +17,7 @@ export interface Eventos {
 
 type Handler<K extends keyof Eventos> = (v: Eventos[K]) => void;
 
-/** Bus de eventos tipado. El motor publica; la UI (vía SSE) y otros consumidores se suscriben. */
+/** Bus de eventos tipado. El motor publica; la UI (useClaudio) y otros consumidores se suscriben. */
 export class Bus {
   private handlers = new Map<keyof Eventos, Set<(v: never) => void>>();
 

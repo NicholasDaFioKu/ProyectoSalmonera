@@ -20,7 +20,7 @@ export interface DepsClaudio {
 export type ResultadoManual =
   { ok: true; lectura: Lectura; telemetria: number | null } | { ok: false; error: string };
 
-/** Horas simuladas de lecturas que se conservan en SQLite. */
+/** Horas simuladas de lecturas que se conservan en el repositorio. */
 const RETENCION_HORAS = 48;
 
 /**
@@ -50,7 +50,7 @@ export class Claudio {
     );
   }
 
-  /** Recupera historial y alertas desde la persistencia (reinicio del servidor). */
+  /** Recupera historial y alertas desde el repositorio (útil si a futuro se persiste en una base externa). */
   restaurar() {
     const desde = this.clock.now - this.cfg.app.historial_min * MIN;
     for (const l of this.repo.lecturasDesde(desde)) this.historial.agregar(l);

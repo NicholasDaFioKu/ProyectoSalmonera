@@ -1,6 +1,6 @@
 /**
- * El tiempo simulado se maneja en UTC para que servidor (p. ej. Render, en UTC) y navegador
- * muestren la misma hora sin depender de la zona horaria de la máquina.
+ * El tiempo simulado se maneja en UTC para que la hora mostrada no dependa de la zona horaria
+ * del equipo de cada visitante.
  */
 
 export const MIN = 60_000;
