@@ -4,6 +4,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+## [0.7.0] - Rediseño con navegación por páginas (2026-12-18)
+
 ### Agregado
 
 - Navegación lateral (inferior en móvil) con cuatro páginas: **Monitoreo** (`/`), **Alertas** (`/alertas`),

@@ -1,6 +1,6 @@
 {
   "name": "claudio-ras-alertas",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Claudio: agente de alertas de calidad de agua para cultivo RAS de Salmo salar (prototipo con datos simulados)",
   "license": "UNLICENSED",
