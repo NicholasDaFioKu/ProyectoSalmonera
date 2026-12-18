@@ -18,18 +18,31 @@ import type { Punto } from '@/domain/snapshot';
 import { hhmm } from '@/domain/time';
 import { COLOR } from '@/components/ui/primitives';
 
-/** Mini-gráfico de tarjeta (una serie, sin ejes). */
+/** Mini-gráfico de tarjeta: una serie sin ejes, con el rango óptimo de fondo. */
 export function Sparkline({ datos, rango }: { datos: Punto[]; rango: Rango | null }) {
-  if (datos.length < 2) return <div className="h-9" />;
+  if (datos.length < 2)
+    return <div className="flex h-11 items-center text-[11px] text-slate-500">Reuniendo datos…</div>;
+  // El dominio siempre incluye los límites del óptimo: así se ve si la serie está dentro o fuera.
   const vals = datos.map((d) => d.v);
-  const lo = Math.min(...vals, rango?.optimo_min ?? Infinity);
-  const hi = Math.max(...vals, rango?.optimo_max ?? -Infinity);
+  if (rango?.optimo_min != null) vals.push(rango.optimo_min);
+  if (rango?.optimo_max != null) vals.push(rango.optimo_max);
+  const lo = Math.min(...vals);
+  const hi = Math.max(...vals);
   const pad = Math.max((hi - lo) * 0.15, 0.1);
   return (
-    <ResponsiveContainer width="100%" height={36}>
+    <ResponsiveContainer width="100%" height={44}>
       <LineChart data={datos} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
         <YAxis hide domain={[lo - pad, hi + pad]} />
         <XAxis hide dataKey="t" type="number" domain={['dataMin', 'dataMax']} />
+        {rango && (
+          <ReferenceArea
+            y1={rango.optimo_min ?? lo - pad}
+            y2={rango.optimo_max ?? hi + pad}
+            fill={COLOR.verde}
+            fillOpacity={0.1}
+            stroke="none"
+          />
+        )}
         <Line dataKey="v" stroke={COLOR.serie1} strokeWidth={2} dot={false} isAnimationActive={false} />
       </LineChart>
     </ResponsiveContainer>

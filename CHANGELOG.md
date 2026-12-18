@@ -6,12 +6,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Agregado
 
+- Navegación lateral (inferior en móvil) con cuatro páginas: **Monitoreo** (`/`), **Alertas** (`/alertas`),
+  **WhatsApp** (`/whatsapp`) y **Simulación** (`/simulacion`). La simulación continúa al cambiar de página.
+- Indicadores resumen, filtros de alertas por módulo y severidad, contador de mensajes sin leer y atajos de
+  ACK en el chat.
 - Flujo de trabajo **GitHub Flow**: `main` = producción en Vercel, ramas cortas `feature/`, `fix/`, `docs/`,
   `chore/`, integración por PR con preview de Vercel. Reglas en `CLAUDE.md` y `.github/CONTRIBUTING.md`.
 - Plantilla de PR con checklist (CI en verde, revisado en el preview de Vercel).
 
 ### Cambiado
 
+- Rediseño visual: el chat y los controles salen de la página principal; iconos propios en lugar de emojis en la
+  interfaz; unidades en las tarjetas y rango óptimo de O₂ en el minigráfico.
 - CI solo en PRs hacia `main` y pushes a `main`, cancelando ejecuciones anteriores del mismo PR.
 - Despliegue en Vercel por integración con GitHub (desde la web) en lugar de la CLI; se quita `.vercelignore`.
 

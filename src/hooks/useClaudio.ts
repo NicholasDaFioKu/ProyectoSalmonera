@@ -6,7 +6,7 @@ import * as acciones from '@/core/acciones';
 import type { AccionSim, MedicionManual, Respuesta } from '@/core/acciones';
 import { getRuntime, reiniciarDemo, type Runtime } from '@/core/runtime';
 import { claveSerie, type Snapshot } from '@/domain/snapshot';
-import type { Alerta, GrupoId, Lectura, Mensaje } from '@/domain/types';
+import { GRUPOS, type Alerta, type GrupoId, type Lectura, type Mensaje } from '@/domain/types';
 import { MIN } from '@/domain/time';
 
 type Accion =
@@ -48,6 +48,15 @@ function reducer(s: Snapshot | null, a: Accion): Snapshot | null {
   }
 }
 
+type Leidos = Record<GrupoId, number>;
+
+/** Id del último mensaje de cada chat (0 si está vacío). */
+function ultimosMensajes(mensajes: Mensaje[]): Leidos {
+  const r = Object.fromEntries(GRUPOS.map((g) => [g, 0])) as Leidos;
+  for (const m of mensajes) r[m.grupo] = m.id;
+  return r;
+}
+
 export interface Aviso {
   id: number;
   texto: string;
@@ -62,6 +71,7 @@ export interface Aviso {
 export function useClaudio() {
   const [snap, dispatch] = useReducer(reducer, null);
   const [avisos, setAvisos] = useState<Aviso[]>([]);
+  const [leidos, setLeidos] = useState<Leidos>(() => ultimosMensajes([]));
   const seq = useRef(0);
 
   const avisar = useCallback((texto: string, tipo: Aviso['tipo'] = 'ok') => {
@@ -71,7 +81,11 @@ export function useClaudio() {
   }, []);
 
   useEffect(() => {
-    const cargar = () => dispatch({ t: 'snapshot', s: structuredClone(acciones.snapshot(getRuntime())) });
+    const cargar = () => {
+      const s = structuredClone(acciones.snapshot(getRuntime()));
+      dispatch({ t: 'snapshot', s });
+      setLeidos(ultimosMensajes(s.mensajes)); // lo anterior cuenta como leído
+    };
     const { bus } = getRuntime();
     const clon =
       <T>(fn: (v: T) => void) =>
@@ -99,6 +113,12 @@ export function useClaudio() {
     cargar();
     return () => offs.forEach((off) => off());
   }, []);
+
+  /** Marca un chat como leído hasta el mensaje `id`. */
+  const marcarLeido = useCallback(
+    (grupo: GrupoId, id: number) => setLeidos((l) => (l[grupo] >= id ? l : { ...l, [grupo]: id })),
+    [],
+  );
 
   /** Ejecuta una acción sobre el motor; con `silencioso` no muestra el error como aviso. */
   const ejecutar = useCallback(
@@ -128,7 +148,7 @@ export function useClaudio() {
     [ejecutar],
   );
 
-  return { snap, avisos, avisar, ...api };
+  return { snap, avisos, avisar, leidos, marcarLeido, ...api };
 }
 
 export type ApiClaudio = ReturnType<typeof useClaudio>;
