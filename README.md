@@ -1,6 +1,6 @@
-# Claudio · Alertas de calidad de agua RAS (prototipo)
+# Vigía RAS · Alertas de calidad de agua (prototipo)
 
-Agente de alertas para el equipo técnico de una piscicultura con recirculación (RAS) de salmón del Atlántico
+Plataforma de monitoreo con un agente de alertas, **Claudio**, para el equipo técnico de una piscicultura con recirculación (RAS) de salmón del Atlántico
 (_Salmo salar_). Monitorea en tiempo real los parámetros de agua de 6 módulos de cultivo, los contrasta con las
 mediciones manuales y, cuando un parámetro sale del rango de su etapa, envía una alerta breve y técnica por
 WhatsApp al grupo responsable.

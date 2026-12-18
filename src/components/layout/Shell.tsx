@@ -120,7 +120,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:px-6">
           <div className="min-w-0">
             <h1 className="truncate text-lg font-semibold leading-tight text-slate-900">
-              {seccion?.label ?? 'Claudio'}
+              {seccion?.label ?? 'Vigía RAS'}
             </h1>
             <p className="hidden truncate text-xs text-slate-500 sm:block">{seccion?.bajada}</p>
           </div>
@@ -132,7 +132,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Contexto.Provider value={{ snap, api }}>{children}</Contexto.Provider>
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-slate-500">
-              Iniciando Claudio…
+              Iniciando Vigía RAS…
             </div>
           )}
         </main>

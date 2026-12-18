@@ -16,6 +16,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Cambiado
 
+- La plataforma pasa a llamarse **Vigía RAS** (barra lateral, título de la pestaña, carga y README). Claudio sigue
+  siendo el agente que envía las alertas y responde en el chat.
 - Rediseño visual: el chat y los controles salen de la página principal; iconos propios en lugar de emojis en la
   interfaz; unidades en las tarjetas y rango óptimo de O₂ en el minigráfico.
 - CI solo en PRs hacia `main` y pushes a `main`, cancelando ejecuciones anteriores del mismo PR.
