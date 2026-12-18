@@ -1,6 +1,6 @@
-# Claudio · Alertas de calidad de agua RAS (prototipo)
+# Vigía RAS · Alertas de calidad de agua (prototipo)
 
-Agente de alertas para el equipo técnico de una piscicultura con recirculación (RAS) de salmón del Atlántico
+Plataforma de monitoreo con un agente de alertas, **Claudio**, para el equipo técnico de una piscicultura con recirculación (RAS) de salmón del Atlántico
 (_Salmo salar_). Monitorea en tiempo real los parámetros de agua de 6 módulos de cultivo, los contrasta con las
 mediciones manuales y, cuando un parámetro sale del rango de su etapa, envía una alerta breve y técnica por
 WhatsApp al grupo responsable.
@@ -10,7 +10,7 @@ WhatsApp al grupo responsable.
 >
 > **Rangos referenciales – validar con equipo técnico.**
 
-![Dashboard, WhatsApp simulado y panel de control](docs/img/captura-dashboard.png)
+![Página de monitoreo: indicadores, módulos y alertas activas](docs/img/captura-dashboard.png)
 
 ---
 
@@ -41,7 +41,18 @@ WhatsApp al grupo responsable.
 | Alertas inteligentes     | persistencia (3 lecturas), tendencia anómala, contraste telemetría vs manual, sensor plano o sin datos             |
 | Gestión de alertas       | deduplicación, cooldown, escalamiento a jefatura sin ACK, cierre automático con ✅ NORMALIZADO                     |
 | WhatsApp simulado        | un chat por grupo (Operación, Calidad de agua, Mantención, Jefatura) y comandos escritos (`estado`, `ACK A-0001`…) |
-| Panel de control         | play/pausa, velocidad, 7 escenarios de falla inyectables, mediciones manuales, tabla de alertas con ACK            |
+| Simulación               | play/pausa, velocidad, 7 escenarios de falla inyectables y mediciones manuales                                     |
+
+La interfaz tiene cuatro páginas, con la hora simulada y play/pausa siempre a la vista:
+
+| Página     | Ruta          | Contenido                                                              |
+| ---------- | ------------- | ---------------------------------------------------------------------- |
+| Monitoreo  | `/`           | Indicadores, tarjetas de los 6 módulos con su detalle, alertas activas |
+| Alertas    | `/alertas`    | Tabla con filtros por estado, módulo y severidad, y botón ACK          |
+| WhatsApp   | `/whatsapp`   | Chats simulados por grupo                                              |
+| Simulación | `/simulacion` | Reloj, escenarios de falla y mediciones manuales                       |
+
+La simulación continúa al navegar entre páginas; al recargar el navegador parte de cero.
 
 ## Instalación y uso
 
@@ -75,18 +86,18 @@ El servidor (Vercel) solo entrega la página.
 
 ## Guion de demo (5 minutos)
 
-1. **Todo en verde.** Al abrir la página los 6 módulos están en _Normal_ y los valores se actualizan solos (indicador "en vivo").
-2. **Falla de soplador en M4.** Panel de control → _Inyectar escenario_ → M4 · Falla soplador/cono O₂ → **Inyectar**.
-   En el chat **Operación** llegan, en menos de 1 minuto:
+1. **Todo en verde.** Al abrir la página los 6 módulos están en _Normal_ y los valores se actualizan solos (página _Monitoreo_).
+2. **Falla de soplador en M4.** Página _Simulación_ → _Inyectar escenario_ → M4 · Falla soplador/cono O₂ → **Inyectar**.
+   En la página _WhatsApp_, chat **Operación**, llegan, en menos de 1 minuto:
    - 🟡 advertencia por **tendencia** (el O₂ cae > 1 mg/L en 10 min aunque aún está en rango),
    - 🔴 **CRÍTICO** (O₂ < 6 mg/L durante 3 lecturas) con la acción sugerida,
    - y si nadie responde, ⏫ **ESCALADO** en el chat **Jefatura**.
-3. **ACK.** En el chat Operación escribir `ACK A-0002` (o usar el botón ACK de la tabla). El estado cambia y se detiene el escalamiento.
-4. **Recuperación.** Botón **✓ Recuperar M4** → a los pocos segundos llega ✅ **NORMALIZADO** con la duración del evento.
+3. **ACK.** En el chat Operación escribir `ACK A-0002` (o usar el atajo del chat, o el botón ACK en _Monitoreo_ o _Alertas_). El estado cambia y se detiene el escalamiento.
+4. **Recuperación.** En _Simulación_, botón **Recuperar M4** → a los pocos segundos llega ✅ **NORMALIZADO** con la duración del evento.
 5. **Sensor descalibrado.** Inyectar _Deriva de sensor_ en M5 con parámetro pH. La telemetría sube pero el agua real no cambia.
-   En _Ingresar medición manual_ → M5 · pH → **🧪 Simular lectura lab** → **Registrar**:
+   En _Ingresar medición manual_ → M5 · pH → **Simular lectura lab** → **Registrar**:
    llega 🔧 **SENSOR** al chat **Mantención** ("posible descalibración sonda pH-05").
-6. **Detalle.** Clic en una tarjeta: gráficos por parámetro con bandas óptimo/advertencia/crítico y puntos de medición manual (o vista de tabla).
+6. **Detalle.** En _Monitoreo_, clic en una tarjeta: gráficos por parámetro con bandas óptimo/advertencia/crítico y puntos de medición manual (o vista de tabla).
 7. **Comandos.** En cualquier chat: `estado`, `M3`, `alertas`, `manual M3 O2 7.9`, `ayuda`.
 
 ## Publicar en Vercel
@@ -134,7 +145,7 @@ flowchart LR
   end
   DB[("Repositorio en memoria<br/>lecturas · alertas · mensajes")]
   BUS(("Bus de eventos"))
-  UI["React (useClaudio)<br/>Dashboard · Chat · Control"]
+  UI["React (useClaudio)<br/>Monitoreo · Alertas · WhatsApp · Simulación"]
 
   SIM -- lecturas --> CL --> H --> AE
   AE -- Notificador --> MSG["Mensajeria"] --> WA
@@ -157,8 +168,8 @@ src/
   core/                 Claudio (orquestador), reloj, bus, historial, semáforo, runtime (ensamblaje) y acciones de la UI
   db/                   Repositorio (interfaz) y su versión en memoria
   config/               Carga de config/*.json para la CLI (Node)
-  app/                  Next.js: página única
-  components/           Interfaz React: dashboard/, chat/, control/ y ui/ (semáforo, gráficos)
+  app/                  Next.js: layout común y una ruta por página
+  components/           Interfaz React: layout/ (navegación), dashboard/, alertas/, chat/, control/ y ui/
   hooks/                useClaudio: estado de la UI, suscripción al bus y acciones
 tests/
   unit/                 Reglas, alertas, química, simulador (piezas aisladas)

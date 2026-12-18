@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import type { Snapshot } from '@/domain/snapshot';
 import {
@@ -12,18 +13,53 @@ import {
 } from '@/domain/types';
 import { hhmm } from '@/domain/time';
 import type { ApiClaudio } from '@/hooks/useClaudio';
-import { BadgeEstado, BadgeSeveridad, btnCls, inputCls, Seccion } from '@/components/ui/primitives';
+import { useEstados } from '@/components/dashboard/Dashboard';
+import { useApp } from '@/components/layout/Shell';
+import { Icono } from '@/components/ui/iconos';
+import { btnCls, inputCls, PillSemaforo, Seccion, Segmentos } from '@/components/ui/primitives';
 
 const VELOCIDADES = [0.5, 1, 2, 5, 10];
 
-export function ControlPanel({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
+/** Página de simulación: reloj, fallas inyectables y mediciones manuales, con el estado resultante a la vista. */
+export function ControlPanel() {
+  const { snap, api } = useApp();
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <Simulacion snap={snap} api={api} />
-      <Escenarios snap={snap} api={api} />
-      <MedicionManual snap={snap} api={api} />
-      <TablaAlertas snap={snap} api={api} />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Escenarios snap={snap} api={api} />
+        <MedicionManual snap={snap} api={api} />
+      </div>
+      <EstadoResultante snap={snap} />
     </div>
+  );
+}
+
+function EstadoResultante({ snap }: { snap: Snapshot }) {
+  const estados = useEstados(snap);
+  return (
+    <Seccion
+      titulo="Estado de los módulos"
+      extra={
+        <Link
+          href="/"
+          className="inline-flex items-center gap-0.5 text-xs font-medium text-sky-700 hover:underline"
+        >
+          Ir a Monitoreo <Icono n="flecha" className="h-3.5 w-3.5" />
+        </Link>
+      }
+    >
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {estados.map((e) => (
+          <li key={e.modulo.id}>
+            <div className="mb-1 text-sm font-medium text-slate-800">
+              {e.modulo.id} · {e.modulo.nombre}
+            </div>
+            <PillSemaforo s={e.semaforo} />
+          </li>
+        ))}
+      </ul>
+    </Seccion>
   );
 }
 
@@ -45,14 +81,14 @@ function Simulacion({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
             className={`${btnCls} bg-slate-800 text-white hover:bg-slate-700`}
             onClick={() => api.sim({ accion: 'pausa' })}
           >
-            ⏸ Pausar
+            <Icono n="pausa" /> Pausar
           </button>
         ) : (
           <button
-            className={`${btnCls} bg-emerald-600 text-white hover:bg-emerald-700`}
+            className={`${btnCls} bg-emerald-700 text-white hover:bg-emerald-800`}
             onClick={() => api.sim({ accion: 'play' })}
           >
-            ▶ Reanudar
+            <Icono n="play" /> Reanudar
           </button>
         )}
         <button
@@ -61,19 +97,14 @@ function Simulacion({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
           disabled={r.corriendo}
           title="Avanzar un tick (con la simulación en pausa)"
         >
-          ⏭ Paso
+          <Icono n="paso" /> Avanzar un paso
         </button>
-        <div className="flex rounded-md bg-slate-100 p-0.5 text-xs" role="group" aria-label="Velocidad">
-          {VELOCIDADES.map((v) => (
-            <button
-              key={v}
-              onClick={() => api.sim({ accion: 'velocidad', velocidad: v })}
-              className={`rounded px-2 py-1 ${r.velocidad === v ? 'bg-white font-semibold shadow-sm' : 'text-slate-600'}`}
-            >
-              ×{v}
-            </button>
-          ))}
-        </div>
+        <Segmentos
+          etiqueta="Velocidad"
+          valor={r.velocidad}
+          onChange={(v) => api.sim({ accion: 'velocidad', velocidad: v })}
+          opciones={VELOCIDADES.map((v) => ({ v, label: `×${v}` }))}
+        />
         <div className="ml-auto">
           {confirmar ? (
             <span className="flex items-center gap-1 text-xs">
@@ -99,7 +130,7 @@ function Simulacion({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
               className={`${btnCls} text-xs text-slate-500 hover:text-red-700`}
               onClick={() => setConfirmar(true)}
             >
-              ↺ Reiniciar demo
+              <Icono n="reiniciar" /> Reiniciar demo
             </button>
           )}
         </div>
@@ -125,7 +156,7 @@ function Escenarios({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
 
   return (
     <Seccion titulo="Inyectar escenario">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         <label className="text-xs text-slate-600">
           Módulo
           <select className={inputCls} value={modulo} onChange={(e) => setModulo(e.target.value)}>
@@ -163,9 +194,9 @@ function Escenarios({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
           </label>
         )}
       </div>
-      <div className="mt-2 flex gap-2">
+      <div className="mt-4 flex gap-2">
         <button
-          className={`${btnCls} flex-1 bg-violet-600 text-white hover:bg-violet-700`}
+          className={`${btnCls} flex-1 bg-sky-700 text-white hover:bg-sky-800`}
           onClick={() => aplicar(modulo, esc, conParam ? param : undefined)}
         >
           Inyectar en {modulo}
@@ -175,7 +206,7 @@ function Escenarios({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
           onClick={() => aplicar(modulo, 'recuperacion')}
           title="Vuelve el módulo a la normalidad"
         >
-          ✓ Recuperar {modulo}
+          <Icono n="check" /> Recuperar {modulo}
         </button>
       </div>
       {activos.length > 0 && (
@@ -227,7 +258,7 @@ function MedicionManual({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
   return (
     <Seccion titulo="Ingresar medición manual">
       <form
-        className="grid grid-cols-2 gap-2"
+        className="grid grid-cols-2 gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           void guardar();
@@ -283,106 +314,17 @@ function MedicionManual({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
           className={`${btnCls} bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50`}
           title="Completa con el valor real del agua simulada ± error de instrumento (2 %)"
         >
-          🧪 Simular lectura lab
+          <Icono n="matraz" /> Simular lectura lab
         </button>
-        <button type="submit" className={`${btnCls} bg-sky-600 text-white hover:bg-sky-700`}>
+        <button type="submit" className={`${btnCls} bg-sky-700 text-white hover:bg-sky-800`}>
           Registrar
         </button>
       </form>
-      <p className="mt-2 text-[11px] text-slate-500">
+      <p className="mt-3 text-xs text-slate-500">
         Tolerancia telemetría vs manual:{' '}
         {def.tolerancia_manual !== undefined ? `${def.tolerancia_manual} ${def.unidad}` : 'sin contraste'}.
         También se generan mediciones automáticas cada {cfg.app.mediciones_manuales.cada_min} min simulados.
       </p>
-    </Seccion>
-  );
-}
-
-function TablaAlertas({ snap, api }: { snap: Snapshot; api: ApiClaudio }) {
-  const defs = snap.cfg.parametros.parametros;
-  const [filtro, setFiltro] = useState<'activas' | 'todas'>('activas');
-  const lista = [...snap.alertas]
-    .filter((a) => filtro === 'todas' || a.estado !== 'cerrada')
-    .sort((a, b) => b.creada_ts - a.creada_ts || b.id.localeCompare(a.id))
-    .slice(0, 60);
-
-  return (
-    <Seccion
-      titulo="Alertas"
-      extra={
-        <div className="flex rounded-md bg-slate-100 p-0.5 text-xs">
-          {(['activas', 'todas'] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFiltro(f)}
-              className={`rounded px-2 py-0.5 ${filtro === f ? 'bg-white font-medium shadow-sm' : 'text-slate-600'}`}
-            >
-              {f === 'activas' ? 'Activas' : 'Todas'}
-            </button>
-          ))}
-        </div>
-      }
-    >
-      {lista.length === 0 ? (
-        <p className="py-4 text-center text-sm text-slate-500">
-          {filtro === 'activas' ? 'Sin alertas activas ✅' : 'Aún no hay alertas'}
-        </p>
-      ) : (
-        <div className="-mx-4 overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="text-left text-[11px] text-slate-500">
-              <tr className="border-b border-slate-100">
-                <th className="px-2 py-1.5 pl-4 font-medium">ID</th>
-                <th className="px-2 py-1.5 font-medium">Módulo / detalle</th>
-                <th className="px-2 py-1.5 font-medium">Severidad</th>
-                <th className="px-2 py-1.5 font-medium">Estado</th>
-                <th className="px-2 py-1.5 pr-4 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {lista.map((a) => (
-                <tr key={a.id} className={a.estado === 'cerrada' ? 'text-slate-400' : 'text-slate-800'}>
-                  <td className="whitespace-nowrap px-2 py-1.5 pl-4 align-top font-mono">
-                    {a.id}
-                    <div className="font-sans text-[10px] text-slate-400">{hhmm(a.creada_ts)}</div>
-                  </td>
-                  <td className="px-2 py-1.5 align-top">
-                    <div className="font-medium">
-                      {a.modulo_id} · {defs[a.parametro].nombre}
-                      <span className="font-normal text-slate-400">
-                        {' '}
-                        → {snap.cfg.grupos[a.destinatario].nombre}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-500">{a.detalle}</div>
-                    {a.ack_por && (
-                      <div className="text-[10px] text-sky-700">
-                        ACK {a.ack_por} · {hhmm(a.ack_ts!)}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-2 py-1.5 align-top">
-                    <BadgeSeveridad s={a.severidad} />
-                  </td>
-                  <td className="px-2 py-1.5 align-top">
-                    <BadgeEstado e={a.estado} />
-                  </td>
-                  <td className="px-2 py-1.5 pr-4 text-right align-top">
-                    {(a.estado === 'abierta' || a.estado === 'escalada') && (
-                      <button
-                        className={`${btnCls} bg-sky-600 px-2 py-0.5 text-xs text-white hover:bg-sky-700`}
-                        onClick={() => api.ack(a.id)}
-                      >
-                        ACK
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
     </Seccion>
   );
 }

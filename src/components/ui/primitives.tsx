@@ -72,17 +72,23 @@ export const NIVEL_LABEL: Record<Nivel, string> = {
   critica: 'Crítico',
 };
 
-const SEV: Record<Severidad, { label: string; icono: string; clase: string }> = {
-  critica: { label: 'Crítica', icono: '🔴', clase: 'text-red-800' },
-  advertencia: { label: 'Advertencia', icono: '🟡', clase: 'text-amber-800' },
-  sensor: { label: 'Sensor', icono: '🔧', clase: 'text-slate-700' },
+const SEV: Record<Severidad, { label: string; icono: string; color: string; clase: string }> = {
+  critica: { label: 'Crítica', icono: '‼', color: COLOR.rojo, clase: 'text-red-800' },
+  advertencia: { label: 'Advertencia', icono: '!', color: COLOR.amarillo, clase: 'text-amber-800' },
+  sensor: { label: 'Sensor', icono: '?', color: '#475569', clase: 'text-slate-700' },
 };
 
 export function BadgeSeveridad({ s }: { s: Severidad }) {
   const d = SEV[s];
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium ${d.clase}`}>
-      <span aria-hidden>{d.icono}</span>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium ${d.clase}`}>
+      <span
+        className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] font-bold"
+        style={{ background: d.color, color: s === 'advertencia' ? '#0b0b0b' : '#fff' }}
+        aria-hidden
+      >
+        {d.icono}
+      </span>
       {d.label}
     </span>
   );
@@ -110,13 +116,44 @@ export function Seccion({
   extra?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <section className="rounded-xl bg-white p-5 ring-1 ring-slate-200">
+      <div className="mb-4 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-slate-800">{titulo}</h2>
         {extra}
       </div>
       {children}
     </section>
+  );
+}
+
+/** Selector segmentado: una opción activa entre pocas. */
+export function Segmentos<T extends string | number>({
+  etiqueta,
+  valor,
+  opciones,
+  onChange,
+}: {
+  etiqueta: string;
+  valor: T;
+  opciones: { v: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-xs" role="group" aria-label={etiqueta}>
+      {opciones.map((o) => (
+        <button
+          key={o.v}
+          type="button"
+          aria-pressed={valor === o.v}
+          onClick={() => onChange(o.v)}
+          className={`rounded-md px-3 py-1.5 font-medium ${
+            valor === o.v ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
